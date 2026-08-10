@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -56,7 +57,7 @@ export class AuthService {
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
     return {
-      user: { ...user, senha: undefined },
+      user: this.toPublicUser(user),
       ...tokens,
     };
   }
@@ -64,24 +65,33 @@ export class AuthService {
   async login(user: User) {
     const tokens = await this.generateTokens(user);
     await this.updateRefreshToken(user.id, tokens.refreshToken);
-    return { user: { ...user, senha: undefined }, ...tokens };
+    return { user: this.toPublicUser(user), ...tokens };
   }
 
   async refresh(user: User) {
     const tokens = await this.generateTokens(user);
     await this.updateRefreshToken(user.id, tokens.refreshToken);
-    return { user: { ...user, senha: undefined }, ...tokens };
+    return { user: this.toPublicUser(user), ...tokens };
   }
 
   async logout(refreshToken: string) {
-    if (!refreshToken) {
-      return { message: 'Logout realizado' };
-    }
+    if (refreshToken) {
+      try {
+        const payload = await this.jwtService.verifyAsync<{ sub: string }>(refreshToken, {
+          secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        });
+        const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
 
-    await this.prisma.user.updateMany({
-      where: { refreshToken: await this.hashToken(refreshToken) },
-      data: { refreshToken: null },
-    });
+        if (user?.refreshToken && await bcrypt.compare(refreshToken, user.refreshToken)) {
+          await this.prisma.user.update({
+            where: { id: user.id },
+            data: { refreshToken: null },
+          });
+        }
+      } catch {
+        // Logout is idempotent and must not reveal token validity.
+      }
+    }
 
     return { message: 'Logout realizado' };
   }
@@ -92,15 +102,46 @@ export class AuthService {
       return { message: 'Se o email existir, as instruções foram enviadas' };
     }
 
-    this.logger.log(`Recuperação solicitada para ${dto.email}`);
+    const token = randomBytes(32).toString('hex');
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetPasswordToken: await this.hashToken(token),
+        resetPasswordExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+    });
+
+    if (this.configService.get<string>('NODE_ENV') !== 'production') {
+      this.logger.log(`Token de recuperação gerado para ${dto.email}: ${token}`);
+      return {
+        message: 'Se o email existir, as instruções foram enviadas',
+        resetToken: token,
+      };
+    }
+
     return { message: 'Se o email existir, as instruções foram enviadas' };
   }
 
   async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (
+      !user?.resetPasswordToken ||
+      !user.resetPasswordExpiresAt ||
+      user.resetPasswordExpiresAt < new Date() ||
+      !(await bcrypt.compare(dto.token, user.resetPasswordToken))
+    ) {
+      throw new BadRequestException('Token de recuperação inválido ou expirado');
+    }
+
     const hashedPassword = await bcrypt.hash(dto.senha, 10);
-    await this.prisma.user.updateMany({
-      where: { email: dto.email },
-      data: { senha: hashedPassword },
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        senha: hashedPassword,
+        refreshToken: null,
+        resetPasswordToken: null,
+        resetPasswordExpiresAt: null,
+      },
     });
 
     return { message: 'Senha atualizada com sucesso' };
@@ -135,6 +176,33 @@ export class AuthService {
 
   private async hashToken(token: string) {
     return bcrypt.hash(token, 10);
+  }
+
+  async validateRefreshToken(userId: string, refreshToken: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.refreshToken || !(await bcrypt.compare(refreshToken, user.refreshToken))) {
+      throw new UnauthorizedException('Refresh token inválido');
+    }
+
+    return user;
+  }
+
+  private toPublicUser(user: User) {
+    return {
+      id: user.id,
+      nome: user.nome,
+      email: user.email,
+      cpf: user.cpf,
+      telefone: user.telefone,
+      foto: user.foto,
+      role: user.role,
+      status: user.status,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      ultimoLogin: user.ultimoLogin,
+      emailVerificado: user.emailVerificado,
+      provider: user.provider,
+    };
   }
 
   async findById(userId: string) {

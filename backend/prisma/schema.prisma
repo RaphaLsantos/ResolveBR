@@ -23,6 +23,8 @@ model User {
   emailVerificado   Boolean   @default(false)
   provider          String    @default("local")
   refreshToken      String?
+  resetPasswordToken String?
+  resetPasswordExpiresAt DateTime?
 
   @@map("users")
 }
