@@ -13,12 +13,12 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
     super({
       jwtFromRequest: ExtractJwt.fromBodyField('refreshToken'),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_REFRESH_SECRET') || 'fallback-refresh',
+      secretOrKey: configService.get<string>('JWT_REFRESH_SECRET')!,
+      passReqToCallback: true as const,
     });
   }
 
-  async validate(payload: any) {
-    const user = await this.authService.findById(payload.sub);
-    return user;
+  async validate(request: { body: { refreshToken: string } }, payload: any) {
+    return this.authService.validateRefreshToken(payload.sub, request.body.refreshToken);
   }
 }
