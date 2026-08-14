@@ -85,7 +85,8 @@ npm run dev
 
 Agradecemos às pessoas que contribuem para o desenvolvimento deste projeto:
 
-- **Raphael Santos** ([@RaphaLsantos](https://github.com/RaphaLsantos))
+- **Raphael** 
+- **Vitor** 
 - **Equipe ResolveBR**
 
 ---
