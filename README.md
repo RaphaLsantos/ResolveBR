@@ -1,5 +1,6 @@
 # ResolveBR 🚀
 
+<<<<<<< Updated upstream
 O **ResolveBR** é uma plataforma moderna desenvolvida para centralizar e agilizar a resolução de problemas e demandas em território nacional. O projeto utiliza uma arquitetura de **monorepo**, separando claramente as responsabilidades entre o cliente (frontend) e o servidor (backend).
 
 ---
@@ -94,3 +95,42 @@ Agradecemos às pessoas que contribuem para o desenvolvimento deste projeto:
 ## 📄 Licença
 
 Este projeto está sob a licença [MIT](LICENSE).
+=======
+## Backend
+
+Os comandos abaixo devem ser executados a partir de `backend/`. Docker Desktop deve estar instalado e em execução. Copie `.env.example` para `.env` e ajuste apenas os valores do ambiente local.
+
+```bash
+docker compose up -d postgres
+npm install
+npx prisma generate
+npx prisma migrate dev
+npx prisma db seed
+npm run start:dev
+```
+
+API: `http://localhost:3000/api`
+
+Swagger: `http://localhost:3000/api/docs`
+
+Prisma Studio:
+
+```bash
+npx prisma studio
+```
+
+Testes e validações:
+
+```bash
+npm test
+npm run test:e2e
+npm run build
+```
+
+O seed usa somente dados fictícios de desenvolvimento. O usuário administrativo criado é `admin@resolvebr.test`, com a senha definida no arquivo de seed; altere-a antes de qualquer ambiente compartilhado.
+
+## Sprint 2
+
+Foram adicionados CRUDs de usuários, categorias e empresas, RBAC com `@Roles()`/`RolesGuard`, paginação, filtros, ordenação controlada, soft delete, validação de CNPJ e relacionamento N:N `CompanyCategory`. O banco permanece preparado para relacionar ocorrências na Sprint 3, sem implementar o módulo de ocorrências.
+
+>>>>>>> Stashed changes

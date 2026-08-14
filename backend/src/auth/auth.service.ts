@@ -21,7 +21,7 @@ export class AuthService {
 
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) {
+    if (!user || user.deletedAt || user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
@@ -206,6 +206,6 @@ export class AuthService {
   }
 
   async findById(userId: string) {
-    return this.prisma.user.findUnique({ where: { id: userId } });
+    return this.prisma.user.findFirst({ where: { id: userId, deletedAt: null, status: 'ACTIVE' } });
   }
 }

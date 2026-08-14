@@ -5,6 +5,8 @@ import { UsersModule } from './users/users.module';
 import { OccurrencesModule } from './occurrences/occurrences.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { AppController } from './app.controller';
+import { CategoriesModule } from './categories/categories.module';
+import { CompaniesModule } from './companies/companies.module';
 
 @Module({
   imports: [
@@ -15,7 +17,12 @@ import { AppController } from './app.controller';
     PrismaModule,
     AuthModule,
     UsersModule,
+<<<<<<< Updated upstream
     OccurrencesModule,
+=======
+    CategoriesModule,
+    CompaniesModule,
+>>>>>>> Stashed changes
   ],
   controllers: [AppController],
   providers: [],
