@@ -7,24 +7,151 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum OccurrenceStatus {
+  OPEN
+  ASSIGNED
+  IN_ANALYSIS
+  IN_PROGRESS
+  RESOLVED
+  CANCELLED
+}
+
+enum OccurrencePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
 model User {
-  id                String    @id @default(uuid())
-  nome              String
-  email             String    @unique
-  cpf               String    @unique
-  telefone          String
-  senha             String
-  foto              String?
-  role              String    @default("user")
-  status            String    @default("active")
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  ultimoLogin       DateTime?
-  emailVerificado   Boolean   @default(false)
-  provider          String    @default("local")
-  refreshToken      String?
-  resetPasswordToken String?
+  id                    String              @id @default(uuid()) @db.Uuid
+  nome                  String
+  email                 String              @unique
+  cpf                   String              @unique
+  telefone              String
+  senha                 String
+  foto                  String?
+  role                  String              @default("user")
+  status                String              @default("active")
+  companyId             String?             @db.Uuid
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  ultimoLogin           DateTime?
+  emailVerificado       Boolean             @default(false)
+  provider              String              @default("local")
+  refreshToken          String?
+  resetPasswordToken    String?
   resetPasswordExpiresAt DateTime?
 
+  company        Company?              @relation("CompanyUsers", fields: [companyId], references: [id], map: "user_company_fk")
+  occurrences    Occurrence[]
+  historyEntries OccurrenceHistory[] @relation("OccurrenceHistoryUser")
+
   @@map("users")
+}
+
+model Category {
+  id               String            @id @default(uuid()) @db.Uuid
+  nome             String
+  descricao        String?
+  status           String            @default("active")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+  occurrences      Occurrence[]
+  companyCategories CompanyCategory[]
+
+  @@map("categories")
+}
+
+model Company {
+  id               String            @id @default(uuid()) @db.Uuid
+  nome             String
+  razaoSocial      String?
+  cnpj             String            @unique
+  email            String?
+  telefone         String?
+  status           String            @default("active")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+  users            User[]            @relation("CompanyUsers")
+  companyCategories CompanyCategory[]
+  occurrences      Occurrence[]
+
+  @@map("companies")
+}
+
+model CompanyCategory {
+  id         String    @id @default(uuid()) @db.Uuid
+  companyId  String    @db.Uuid
+  categoryId String    @db.Uuid
+  status     String    @default("active")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  company  Company  @relation(fields: [companyId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([companyId, categoryId])
+  @@index([companyId])
+  @@index([categoryId])
+  @@map("company_categories")
+}
+
+model Occurrence {
+  id             String              @id @default(uuid()) @db.Uuid
+  protocolo      String              @unique
+  titulo         String
+  descricao      String
+  usuarioId      String              @db.Uuid
+  categoriaId    String              @db.Uuid
+  empresaId      String?             @db.Uuid
+  status         OccurrenceStatus    @default(OPEN)
+  prioridade     OccurrencePriority  @default(MEDIUM)
+  latitude       Float?
+  longitude      Float?
+  endereco       String?
+  numero         String?
+  bairro         String?
+  cidade         String?
+  estado         String?
+  cep            String?
+  dataResolucao  DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  deletedAt      DateTime?
+
+  user     User                @relation(fields: [usuarioId], references: [id], map: "occurrence_user_fk")
+  category Category            @relation(fields: [categoriaId], references: [id], map: "occurrence_category_fk")
+  company  Company?            @relation(fields: [empresaId], references: [id], map: "occurrence_company_fk")
+  history  OccurrenceHistory[]
+
+  @@index([protocolo])
+  @@index([usuarioId])
+  @@index([categoriaId])
+  @@index([empresaId])
+  @@index([status])
+  @@index([prioridade])
+  @@index([cidade])
+  @@index([createdAt])
+  @@map("occurrences")
+}
+
+model OccurrenceHistory {
+  id             String            @id @default(uuid()) @db.Uuid
+  occurrenceId   String            @db.Uuid
+  usuarioId      String?           @db.Uuid
+  statusAnterior OccurrenceStatus?
+  statusNovo     OccurrenceStatus?
+  acao           String
+  descricao      String?
+  createdAt      DateTime          @default(now())
+
+  occurrence Occurrence @relation(fields: [occurrenceId], references: [id], map: "history_occurrence_fk")
+  user       User?       @relation("OccurrenceHistoryUser", fields: [usuarioId], references: [id], map: "history_user_fk")
+
+  @@index([occurrenceId])
+  @@map("occurrence_history")
 }
