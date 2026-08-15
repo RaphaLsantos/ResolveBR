@@ -9,8 +9,8 @@ export class CompanyDispatcherService {
     const relation = await this.prisma.companyCategory.findMany({
       where: {
         categoryId,
-        status: 'active',
-        company: { status: 'active', deletedAt: null },
+        status: 'ACTIVE',
+        company: { status: 'ACTIVE', deletedAt: null },
       },
       include: { company: true },
       orderBy: { createdAt: 'asc' },

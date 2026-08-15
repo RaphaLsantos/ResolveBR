@@ -24,7 +24,6 @@ enum OccurrencePriority {
 }
 
 model User {
-<<<<<<< Updated upstream
   id                    String              @id @default(uuid()) @db.Uuid
   nome                  String
   email                 String              @unique
@@ -32,8 +31,8 @@ model User {
   telefone              String
   senha                 String
   foto                  String?
-  role                  String              @default("user")
-  status                String              @default("active")
+  role                  String              @default("USER")
+  status                String              @default("ACTIVE")
   companyId             String?             @db.Uuid
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
@@ -43,74 +42,46 @@ model User {
   refreshToken          String?
   resetPasswordToken    String?
   resetPasswordExpiresAt DateTime?
+  deletedAt             DateTime?
 
   company        Company?              @relation("CompanyUsers", fields: [companyId], references: [id], map: "user_company_fk")
   occurrences    Occurrence[]
   historyEntries OccurrenceHistory[] @relation("OccurrenceHistoryUser")
-=======
-  id                String    @id @default(uuid())
-  nome              String
-  email             String    @unique
-  cpf               String    @unique
-  telefone          String
-  senha             String
-  foto              String?
-  role              String    @default("USER")
-  status            String    @default("ACTIVE")
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  ultimoLogin       DateTime?
-  emailVerificado   Boolean   @default(false)
-  provider          String    @default("local")
-  refreshToken      String?
-  deletedAt         DateTime?
 
   @@index([role])
   @@index([status])
   @@index([deletedAt])
->>>>>>> Stashed changes
-
   @@map("users")
 }
 
 model Category {
-<<<<<<< Updated upstream
   id               String            @id @default(uuid()) @db.Uuid
-  nome             String
+  nome             String            @unique
   descricao        String?
-  status           String            @default("active")
+  status           String            @default("ACTIVE")
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   deletedAt        DateTime?
   occurrences      Occurrence[]
   companyCategories CompanyCategory[]
 
-=======
-  id        String           @id @default(uuid())
-  nome      String           @unique
-  icone     String?
-  cor       String?
-  status    String           @default("ACTIVE")
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  deletedAt DateTime?
-  companies CompanyCategory[]
-
   @@index([status])
   @@index([deletedAt])
->>>>>>> Stashed changes
   @@map("categories")
 }
 
 model Company {
-<<<<<<< Updated upstream
   id               String            @id @default(uuid()) @db.Uuid
   nome             String
   razaoSocial      String?
   cnpj             String            @unique
   email            String?
   telefone         String?
-  status           String            @default("active")
+  cidade           String?
+  estado           String?
+  cep              String?
+  endereco         String?
+  status           String            @default("ACTIVE")
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   deletedAt        DateTime?
@@ -118,71 +89,52 @@ model Company {
   companyCategories CompanyCategory[]
   occurrences      Occurrence[]
 
-=======
-  id         String           @id @default(uuid())
-  nome       String
-  cnpj       String           @unique
-  email      String
-  telefone   String
-  cidade     String
-  estado     String
-  cep        String
-  endereco   String
-  status     String           @default("ACTIVE")
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-  deletedAt  DateTime?
-  categories CompanyCategory[]
-
   @@index([cidade])
   @@index([estado])
   @@index([status])
   @@index([deletedAt])
->>>>>>> Stashed changes
   @@map("companies")
 }
 
 model CompanyCategory {
-<<<<<<< Updated upstream
-  id         String    @id @default(uuid()) @db.Uuid
   companyId  String    @db.Uuid
   categoryId String    @db.Uuid
-  status     String    @default("active")
+  status     String    @default("ACTIVE")
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
   deletedAt  DateTime?
 
-  company  Company  @relation(fields: [companyId], references: [id])
-  category Category @relation(fields: [categoryId], references: [id])
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  @@unique([companyId, categoryId])
+  @@id([companyId, categoryId])
   @@index([companyId])
   @@index([categoryId])
   @@map("company_categories")
 }
 
 model Occurrence {
-  id             String              @id @default(uuid()) @db.Uuid
-  protocolo      String              @unique
-  titulo         String
-  descricao      String
-  usuarioId      String              @db.Uuid
-  categoriaId    String              @db.Uuid
-  empresaId      String?             @db.Uuid
-  status         OccurrenceStatus    @default(OPEN)
-  prioridade     OccurrencePriority  @default(MEDIUM)
-  latitude       Float?
-  longitude      Float?
-  endereco       String?
-  numero         String?
-  bairro         String?
-  cidade         String?
-  estado         String?
-  cep            String?
-  dataResolucao  DateTime?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  deletedAt      DateTime?
+  id            String             @id @default(uuid()) @db.Uuid
+  protocolo     String             @unique
+  titulo        String
+  descricao     String
+  usuarioId     String             @db.Uuid
+  categoriaId   String             @db.Uuid
+  empresaId     String?            @db.Uuid
+  status        OccurrenceStatus   @default(OPEN)
+  prioridade    OccurrencePriority @default(MEDIUM)
+  latitude      Float?
+  longitude     Float?
+  endereco      String?
+  numero        String?
+  bairro        String?
+  cidade        String?
+  estado        String?
+  cep           String?
+  dataResolucao DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  deletedAt     DateTime?
 
   user     User                @relation(fields: [usuarioId], references: [id], map: "occurrence_user_fk")
   category Category            @relation(fields: [categoriaId], references: [id], map: "occurrence_category_fk")
@@ -216,15 +168,4 @@ model OccurrenceHistory {
   @@index([occurrenceId])
   @@map("occurrence_history")
 }
-=======
-  companyId  String
-  categoryId String
-  company    Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  createdAt  DateTime @default(now())
 
-  @@id([companyId, categoryId])
-  @@index([categoryId])
-  @@map("company_categories")
-}
->>>>>>> Stashed changes

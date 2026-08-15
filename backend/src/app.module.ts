@@ -17,12 +17,9 @@ import { CompaniesModule } from './companies/companies.module';
     PrismaModule,
     AuthModule,
     UsersModule,
-<<<<<<< Updated upstream
-    OccurrencesModule,
-=======
     CategoriesModule,
     CompaniesModule,
->>>>>>> Stashed changes
+    OccurrencesModule,
   ],
   controllers: [AppController],
   providers: [],

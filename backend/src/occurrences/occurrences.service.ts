@@ -133,7 +133,7 @@ export class OccurrencesService {
       throw new BadRequestException('Prioridade CRITICAL não é permitida na criação da ocorrência.');
     }
 
-    const category = await this.prisma.category.findFirst({ where: { id: dto.categoriaId, status: 'active', deletedAt: null } });
+    const category = await this.prisma.category.findFirst({ where: { id: dto.categoriaId, status: 'ACTIVE', deletedAt: null } });
     if (!category) throw new NotFoundException('Categoria não encontrada ou inativa');
 
     let companyId: string | null = null;
