@@ -1,0 +1,17 @@
+export type OccurrenceStatus = "open" | "in_progress" | "resolved"
+
+export type Occurrence = {
+  id: string
+  title: string
+  category: string
+  location: string
+  status: OccurrenceStatus
+  createdAt: string
+}
+
+export type DashboardSummary = {
+  total: number
+  open: number
+  inProgress: number
+  resolved: number
+}
