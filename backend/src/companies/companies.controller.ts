@@ -14,7 +14,7 @@ import { UpdateCompanyStatusDto } from './dto/update-company-status.dto';
 export class CompaniesController {
   constructor(private readonly service: CompaniesService) {}
   @Get() list(@Query() query: any) { return this.service.list(query); }
-  @Get(':id/categories') categories(@Param('id') id: string) { return this.service.findById(id).then((company) => company.categories.map((item: any) => item.category)); }
+  @Get(':id/categories') categories(@Param('id') id: string) { return this.service.findById(id).then((company) => company.companyCategories.map((item: any) => item.category)); }
   @Get(':id') get(@Param('id') id: string) { return this.service.findById(id); }
   @Post()
   @ApiBearerAuth()
