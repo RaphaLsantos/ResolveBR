@@ -12,5 +12,7 @@ export async function createOccurrenceMock(data: CreateOccurrenceData): Promise<
     location: "Localização será adicionada na próxima etapa",
     status: "open",
     createdAt: "Agora",
+    description: data.description,
+    photoCount: data.photos.length,
   }
 }

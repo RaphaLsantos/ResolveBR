@@ -8,6 +8,7 @@ export type Occurrence = {
   status: OccurrenceStatus
   createdAt: string
   description?: string
+  photoCount?: number
 }
 
 export type OccurrenceHistoryItem = {
@@ -23,6 +24,7 @@ export type CreateOccurrenceData = {
   title: string
   category: string
   description: string
+  photos: File[]
 }
 
 export type DashboardSummary = {
