@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
-import type { AuthResponse, LoginCredentials, RegisterData, User } from "@/types/auth"
+import type { AuthResponse, LoginCredentials, RegisterData, UpdateProfileData, User } from "@/types/auth"
 import { loginMock, registerMock } from "@/services/authService"
+import { updateProfileMock } from "@/services/profileService"
 
 const STORAGE_KEY = "resolvebr-auth"
 
@@ -10,6 +11,7 @@ type AuthContextValue = {
   isLoading: boolean
   login: (credentials: LoginCredentials) => Promise<void>
   register: (data: RegisterData) => Promise<void>
+  updateProfile: (data: UpdateProfileData) => Promise<void>
   logout: () => void
 }
 
@@ -49,6 +51,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await registerMock(data)
       saveSession(response)
       setUser(response.user)
+    },
+    async updateProfile(data) {
+      if (!user) throw new Error("Nenhum usuário autenticado.")
+      const updatedUser = await updateProfileMock(user, data)
+      saveSession({ accessToken: "mock-access-token", user: updatedUser })
+      setUser(updatedUser)
     },
     logout() {
       localStorage.removeItem(STORAGE_KEY)

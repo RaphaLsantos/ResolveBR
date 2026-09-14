@@ -18,6 +18,8 @@ export type RegisterData = {
   password: string
 }
 
+export type UpdateProfileData = Pick<User, "name" | "email">
+
 export type AuthResponse = {
   accessToken: string
   user: User
