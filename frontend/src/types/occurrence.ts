@@ -1,3 +1,5 @@
+import type { Coordinates } from "@/types/location"
+
 export type OccurrenceStatus = "open" | "in_progress" | "resolved"
 
 export type Occurrence = {
@@ -5,6 +7,7 @@ export type Occurrence = {
   title: string
   category: string
   location: string
+  coordinates?: Coordinates
   status: OccurrenceStatus
   createdAt: string
   description?: string
@@ -25,6 +28,7 @@ export type CreateOccurrenceData = {
   category: string
   description: string
   photos: File[]
+  coordinates: Coordinates | null
 }
 
 export type DashboardSummary = {

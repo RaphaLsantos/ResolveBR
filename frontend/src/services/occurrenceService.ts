@@ -10,6 +10,7 @@ export async function createOccurrenceMock(data: CreateOccurrenceData): Promise<
     title: data.title,
     category: data.category,
     location: "Localização será adicionada na próxima etapa",
+    coordinates: data.coordinates ?? undefined,
     status: "open",
     createdAt: "Agora",
     description: data.description,
