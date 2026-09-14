@@ -1,0 +1,9 @@
+import { CalendarDays, MapPin, Tag } from "lucide-react"
+import type { Occurrence } from "@/types/occurrence"
+import OccurrenceStatusBadge from "@/components/dashboard/OccurrenceStatusBadge"
+
+type OccurrenceInfoProps = { occurrence: Occurrence }
+
+export default function OccurrenceInfo({ occurrence }: OccurrenceInfoProps) {
+  return <section className="rounded-xl border bg-white p-5 shadow-sm sm:p-6"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><p className="text-xs font-semibold uppercase tracking-wide text-blue-600">{occurrence.category}</p><h2 className="mt-1 text-2xl font-bold text-slate-900">{occurrence.title}</h2></div><OccurrenceStatusBadge status={occurrence.status} /></div>{occurrence.description && <div className="mt-6"><h3 className="text-sm font-semibold text-slate-700">Descrição</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{occurrence.description}</p></div>}<div className="mt-6 grid gap-4 border-t pt-5 sm:grid-cols-3"><div className="flex items-start gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden="true" /><div><p className="text-xs text-slate-400">Localização</p><p className="mt-1 text-sm text-slate-700">{occurrence.location}</p></div></div><div className="flex items-start gap-3"><Tag className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden="true" /><div><p className="text-xs text-slate-400">Categoria</p><p className="mt-1 text-sm text-slate-700">{occurrence.category}</p></div></div><div className="flex items-start gap-3"><CalendarDays className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden="true" /><div><p className="text-xs text-slate-400">Registrada em</p><p className="mt-1 text-sm text-slate-700">{occurrence.createdAt}</p></div></div></div></section>
+}

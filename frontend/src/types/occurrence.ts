@@ -7,6 +7,16 @@ export type Occurrence = {
   location: string
   status: OccurrenceStatus
   createdAt: string
+  description?: string
+}
+
+export type OccurrenceHistoryItem = {
+  id: string
+  title: string
+  description: string
+  date: string
+  status: OccurrenceStatus
+  completed: boolean
 }
 
 export type CreateOccurrenceData = {
