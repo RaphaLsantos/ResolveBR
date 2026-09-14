@@ -1,0 +1,16 @@
+import type { CreateOccurrenceData, Occurrence } from "@/types/occurrence"
+
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+export async function createOccurrenceMock(data: CreateOccurrenceData): Promise<Occurrence> {
+  await wait(500)
+
+  return {
+    id: `occ-${Date.now()}`,
+    title: data.title,
+    category: data.category,
+    location: "Localização será adicionada na próxima etapa",
+    status: "open",
+    createdAt: "Agora",
+  }
+}

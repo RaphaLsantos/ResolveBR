@@ -9,6 +9,12 @@ export type Occurrence = {
   createdAt: string
 }
 
+export type CreateOccurrenceData = {
+  title: string
+  category: string
+  description: string
+}
+
 export type DashboardSummary = {
   total: number
   open: number
