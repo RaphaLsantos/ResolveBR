@@ -1,0 +1,66 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import type { AuthResponse, LoginCredentials, RegisterData, User } from "@/types/auth"
+import { loginMock, registerMock } from "@/services/authService"
+
+const STORAGE_KEY = "resolvebr-auth"
+
+type AuthContextValue = {
+  user: User | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  login: (credentials: LoginCredentials) => Promise<void>
+  register: (data: RegisterData) => Promise<void>
+  logout: () => void
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+function saveSession(response: AuthResponse) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(response))
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const storedSession = localStorage.getItem(STORAGE_KEY)
+    if (storedSession) {
+      try {
+        const session = JSON.parse(storedSession) as AuthResponse
+        setUser(session.user)
+      } catch {
+        localStorage.removeItem(STORAGE_KEY)
+      }
+    }
+    setIsLoading(false)
+  }, [])
+
+  const value = useMemo<AuthContextValue>(() => ({
+    user,
+    isAuthenticated: user !== null,
+    isLoading,
+    async login(credentials) {
+      const response = await loginMock(credentials)
+      saveSession(response)
+      setUser(response.user)
+    },
+    async register(data) {
+      const response = await registerMock(data)
+      saveSession(response)
+      setUser(response.user)
+    },
+    logout() {
+      localStorage.removeItem(STORAGE_KEY)
+      setUser(null)
+    },
+  }), [isLoading, user])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) throw new Error("useAuth deve ser usado dentro de AuthProvider")
+  return context
+}

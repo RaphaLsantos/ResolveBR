@@ -1,7 +1,7 @@
-import { createBrowserRouter } from "react-router"
-import { Navigate } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 import AuthLayout from "@/layouts/AuthLayout"
 import DashboardLayout from "@/layouts/DashboardLayout"
+import ProtectedRoute from "@/routes/ProtectedRoute"
 import NotFound from "@/pages/NotFound"
 import Login from "@/pages/auth/Login"
 import Register from "@/pages/auth/Register"
@@ -12,24 +12,15 @@ import OccurrenceDetails from "@/pages/occurrences/OccurrenceDetails"
 import Profile from "@/pages/profile/Profile"
 
 const router = createBrowserRouter([
-  {
-    element: <AuthLayout />,
-    children: [
-      { path: "/login", element: <Login /> },
-      { path: "/register", element: <Register /> },
-    ],
-  },
-  {
-    element: <DashboardLayout />,
-    children: [
-      { path: "/", element: <Navigate to="/dashboard" replace /> },
-      { path: "/dashboard", element: <Dashboard /> },
-      { path: "/occurrences", element: <Occurrences /> },
-      { path: "/occurrences/new", element: <NewOccurrence /> },
-      { path: "/occurrences/:id", element: <OccurrenceDetails /> },
-      { path: "/profile", element: <Profile /> },
-    ],
-  },
+  { element: <AuthLayout />, children: [{ path: "/login", element: <Login /> }, { path: "/register", element: <Register /> }] },
+  { element: <ProtectedRoute />, children: [{ element: <DashboardLayout />, children: [
+    { path: "/", element: <Navigate to="/dashboard" replace /> },
+    { path: "/dashboard", element: <Dashboard /> },
+    { path: "/occurrences", element: <Occurrences /> },
+    { path: "/occurrences/new", element: <NewOccurrence /> },
+    { path: "/occurrences/:id", element: <OccurrenceDetails /> },
+    { path: "/profile", element: <Profile /> },
+  ] }] },
   { path: "*", element: <NotFound /> },
 ])
 
