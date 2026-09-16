@@ -3,6 +3,7 @@ import type { AuthResponse, LoginCredentials, RegisterData, UpdateProfileData, U
 import { loginMock, registerMock } from "@/services/authService"
 import { loginApi, logoutApi, refreshApi, registerApi } from "@/services/authApiService"
 import { updateProfileMock } from "@/services/profileService"
+import { getProfileApi, updateProfileApi } from "@/services/profileApiService"
 
 const STORAGE_KEY = "resolvebr-auth"
 const useMocks = import.meta.env.VITE_USE_MOCKS !== "false"
@@ -36,7 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const session = JSON.parse(storedSession) as AuthResponse
           if (!useMocks && session.refreshToken) {
             const refreshedSession = await refreshApi(session.refreshToken)
-            if (active) { saveSession(refreshedSession); setUser(refreshedSession.user) }
+            const profile = await getProfileApi()
+            if (active) { saveSession({ ...refreshedSession, user: profile }); setUser(profile) }
           } else if (active) setUser(session.user)
         } catch {
           localStorage.removeItem(STORAGE_KEY)
@@ -66,8 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async updateProfile(data) {
       if (!user) throw new Error("Nenhum usuário autenticado.")
-      const updatedUser = await updateProfileMock(user, data)
-      saveSession({ accessToken: "mock-access-token", user: updatedUser })
+      const updatedUser = useMocks ? await updateProfileMock(user, data) : await updateProfileApi(data)
+      const storedSession = localStorage.getItem(STORAGE_KEY)
+      const accessToken = storedSession ? (JSON.parse(storedSession) as AuthResponse).accessToken : "mock-access-token"
+      saveSession({ accessToken, user: updatedUser })
       setUser(updatedUser)
     },
     async logout() {

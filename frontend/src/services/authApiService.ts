@@ -16,7 +16,7 @@ type BackendAuthResponse = {
   user: BackendUser
 }
 
-function normalizeUser(user: BackendUser): User {
+export function normalizeBackendUser(user: BackendUser): User {
   return {
     id: user.id,
     name: user.nome,
@@ -29,17 +29,17 @@ function normalizeUser(user: BackendUser): User {
 
 export async function loginApi(credentials: LoginCredentials): Promise<AuthResponse> {
   const { data } = await api.post<BackendAuthResponse>("/auth/login", { email: credentials.email, senha: credentials.password })
-  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeBackendUser(data.user) }
 }
 
 export async function registerApi(registerData: RegisterData): Promise<AuthResponse> {
   const { data } = await api.post<BackendAuthResponse>("/auth/register", { nome: registerData.name, email: registerData.email, cpf: registerData.cpf, telefone: registerData.phone, senha: registerData.password })
-  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeBackendUser(data.user) }
 }
 
 export async function refreshApi(refreshToken: string): Promise<AuthResponse> {
   const { data } = await api.post<BackendAuthResponse>("/auth/refresh", { refreshToken })
-  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeBackendUser(data.user) }
 }
 
 export async function logoutApi(refreshToken: string): Promise<void> {

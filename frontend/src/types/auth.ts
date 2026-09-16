@@ -22,7 +22,7 @@ export type RegisterData = {
   password: string
 }
 
-export type UpdateProfileData = Pick<User, "name" | "email">
+export type UpdateProfileData = Pick<User, "name" | "phone">
 
 export type AuthResponse = {
   accessToken: string
