@@ -4,6 +4,8 @@ const demoUser: User = {
   id: "demo-user",
   name: "Usuário ResolveBR",
   email: "demo@resolvebr.local",
+  cpf: "00000000000",
+  phone: "(00) 00000-0000",
   role: "citizen",
 }
 
@@ -24,6 +26,6 @@ export async function registerMock(data: RegisterData): Promise<AuthResponse> {
 
   return {
     accessToken: "mock-access-token",
-    user: { ...demoUser, name: data.name, email: data.email },
+    user: { ...demoUser, name: data.name, email: data.email, cpf: data.cpf, phone: data.phone },
   }
 }

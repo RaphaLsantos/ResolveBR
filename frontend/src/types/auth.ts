@@ -4,6 +4,8 @@ export type User = {
   id: string
   name: string
   email: string
+  cpf?: string
+  phone?: string
   role: UserRole
 }
 
@@ -15,6 +17,8 @@ export type LoginCredentials = {
 export type RegisterData = {
   name: string
   email: string
+  cpf: string
+  phone: string
   password: string
 }
 
@@ -22,5 +26,6 @@ export type UpdateProfileData = Pick<User, "name" | "email">
 
 export type AuthResponse = {
   accessToken: string
+  refreshToken?: string
   user: User
 }

@@ -1,0 +1,38 @@
+import { api } from "@/lib/api"
+import type { AuthResponse, LoginCredentials, RegisterData, User } from "@/types/auth"
+
+type BackendUser = {
+  id: string
+  nome: string
+  email: string
+  cpf?: string
+  telefone?: string
+  role: string
+}
+
+type BackendAuthResponse = {
+  accessToken: string
+  refreshToken?: string
+  user: BackendUser
+}
+
+function normalizeUser(user: BackendUser): User {
+  return {
+    id: user.id,
+    name: user.nome,
+    email: user.email,
+    cpf: user.cpf,
+    phone: user.telefone,
+    role: user.role.toLowerCase() === "admin" ? "admin" : "citizen",
+  }
+}
+
+export async function loginApi(credentials: LoginCredentials): Promise<AuthResponse> {
+  const { data } = await api.post<BackendAuthResponse>("/auth/login", { email: credentials.email, senha: credentials.password })
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+}
+
+export async function registerApi(registerData: RegisterData): Promise<AuthResponse> {
+  const { data } = await api.post<BackendAuthResponse>("/auth/register", { nome: registerData.name, email: registerData.email, cpf: registerData.cpf, telefone: registerData.phone, senha: registerData.password })
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+}

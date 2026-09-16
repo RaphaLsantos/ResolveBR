@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import type { AuthResponse, LoginCredentials, RegisterData, UpdateProfileData, User } from "@/types/auth"
 import { loginMock, registerMock } from "@/services/authService"
+import { loginApi, registerApi } from "@/services/authApiService"
 import { updateProfileMock } from "@/services/profileService"
 
 const STORAGE_KEY = "resolvebr-auth"
+const useMocks = import.meta.env.VITE_USE_MOCKS !== "false"
 
 type AuthContextValue = {
   user: User | null
@@ -43,12 +45,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: user !== null,
     isLoading,
     async login(credentials) {
-      const response = await loginMock(credentials)
+      const response = useMocks ? await loginMock(credentials) : await loginApi(credentials)
       saveSession(response)
       setUser(response.user)
     },
     async register(data) {
-      const response = await registerMock(data)
+      const response = useMocks ? await registerMock(data) : await registerApi(data)
       saveSession(response)
       setUser(response.user)
     },
