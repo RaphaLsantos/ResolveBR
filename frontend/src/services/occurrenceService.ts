@@ -8,7 +8,7 @@ export async function createOccurrenceMock(data: CreateOccurrenceData): Promise<
   return {
     id: `occ-${Date.now()}`,
     title: data.title,
-    category: data.category,
+    category: "Categoria selecionada",
     location: "Localização será adicionada na próxima etapa",
     coordinates: data.coordinates ?? undefined,
     status: "open",

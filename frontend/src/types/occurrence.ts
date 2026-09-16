@@ -25,7 +25,7 @@ export type OccurrenceHistoryItem = {
 
 export type CreateOccurrenceData = {
   title: string
-  category: string
+  categoryId: string
   description: string
   photos: File[]
   coordinates: Coordinates | null
