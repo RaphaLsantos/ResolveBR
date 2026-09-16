@@ -21,6 +21,17 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      localStorage.removeItem(AUTH_STORAGE_KEY)
+      if (window.location.pathname !== "/login") window.location.assign("/login")
+    }
+    return Promise.reject(error)
+  },
+)
+
 export function getApiErrorMessage(error: unknown, fallback = "Ocorreu um erro. Tente novamente.") {
   if (axios.isAxiosError(error)) {
     const responseMessage = error.response?.data?.message

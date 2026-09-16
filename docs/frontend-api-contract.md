@@ -202,3 +202,18 @@ Antes de trocar os mocks pela API, a equipe precisa confirmar:
 4. Endpoint de categorias para preencher `categoriaId`.
 5. Fluxo de refresh token no frontend.
 6. Se o perfil deverá permitir alteração de e-mail em uma rota específica.
+
+## Integrações adicionadas pelo frontend
+
+O frontend agora consome `GET /categories`, `GET /occurrences`, `POST /occurrences`, `GET /occurrences/:id` e `GET /occurrences/:id/history`. O dashboard deriva seus indicadores da lista de ocorrências, e o painel administrativo usa `PATCH /occurrences/:id/status` para usuários com role administrativa.
+
+## Upload de fotos
+
+O componente de seleção e preview já está pronto no frontend, mas o backend atual não possui endpoint de fotos nos controllers revisados. A integração permanece intencionalmente local até a definição de um contrato, preferencialmente:
+
+```http
+POST /api/v1/occurrences/:id/photos
+Content-Type: multipart/form-data
+```
+
+O contrato deverá definir o nome do campo, limites de tamanho e quantidade, tipos MIME aceitos, resposta com URLs públicas e política de remoção. O frontend não deve enviar arquivos para `POST /occurrences` enquanto o backend aceitar apenas JSON no `CreateOccurrenceDto`.

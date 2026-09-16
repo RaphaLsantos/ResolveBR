@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { recentOccurrences } from "@/mocks/dashboard"
 import { createOccurrenceMock } from "@/services/occurrenceService"
-import { createOccurrenceApi, getOccurrenceApi, getOccurrenceHistoryApi, listOccurrencesApi } from "@/services/occurrenceApiService"
+import { createOccurrenceApi, getOccurrenceApi, getOccurrenceHistoryApi, listOccurrencesApi, updateOccurrenceStatusApi } from "@/services/occurrenceApiService"
 import type { CreateOccurrenceData, Occurrence, OccurrenceHistoryItem } from "@/types/occurrence"
 
 const useMocks = import.meta.env.VITE_USE_MOCKS !== "false"
@@ -25,4 +25,9 @@ export function useOccurrenceHistory(id: string | undefined) {
 export function useCreateOccurrence() {
   const queryClient = useQueryClient()
   return useMutation({ mutationFn: (data: CreateOccurrenceData) => useMocks ? createOccurrenceMock(data) : createOccurrenceApi(data), onSuccess: (occurrence) => { queryClient.invalidateQueries({ queryKey: ["occurrences"] }); queryClient.setQueryData(["occurrence", occurrence.id], occurrence) }, })
+}
+
+export function useUpdateOccurrenceStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn: ({ id, status }: { id: string; status: string }) => useMocks ? Promise.reject(new Error("Atualização de status exige a API real.")) : updateOccurrenceStatusApi(id, status), onSuccess: (occurrence) => { queryClient.invalidateQueries({ queryKey: ["occurrences"] }); queryClient.setQueryData(["occurrence", occurrence.id], occurrence) } })
 }

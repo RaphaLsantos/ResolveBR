@@ -10,6 +10,8 @@ import Occurrences from "@/pages/occurrences/Occurrences"
 import NewOccurrence from "@/pages/occurrences/NewOccurrence"
 import OccurrenceDetails from "@/pages/occurrences/OccurrenceDetails"
 import Profile from "@/pages/profile/Profile"
+import AdminRoute from "@/routes/AdminRoute"
+import AdminDashboard from "@/pages/admin/AdminDashboard"
 
 const router = createBrowserRouter([
   { element: <AuthLayout />, children: [{ path: "/login", element: <Login /> }, { path: "/register", element: <Register /> }] },
@@ -20,6 +22,7 @@ const router = createBrowserRouter([
     { path: "/occurrences/new", element: <NewOccurrence /> },
     { path: "/occurrences/:id", element: <OccurrenceDetails /> },
     { path: "/profile", element: <Profile /> },
+    { element: <AdminRoute />, children: [{ path: "/admin", element: <AdminDashboard /> }] },
   ] }] },
   { path: "*", element: <NotFound /> },
 ])

@@ -52,3 +52,8 @@ export async function getOccurrenceHistoryApi(id: string): Promise<OccurrenceHis
   const { data } = await api.get<BackendHistory[]>(`/occurrences/${id}/history`)
   return data.map((item) => ({ id: item.id, title: item.acao ?? "Atualização", description: item.descricao ?? "Status atualizado", date: new Date(item.createdAt).toLocaleString("pt-BR"), status: normalizeStatus(item.statusNovo), completed: true, }))
 }
+
+export async function updateOccurrenceStatusApi(id: string, status: string): Promise<Occurrence> {
+  const { data } = await api.patch<BackendOccurrence>(`/occurrences/${id}/status`, { status })
+  return normalizeOccurrence(data)
+}
