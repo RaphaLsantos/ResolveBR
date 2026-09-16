@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import type { AuthResponse, LoginCredentials, RegisterData, UpdateProfileData, User } from "@/types/auth"
 import { loginMock, registerMock } from "@/services/authService"
-import { loginApi, registerApi } from "@/services/authApiService"
+import { loginApi, logoutApi, refreshApi, registerApi } from "@/services/authApiService"
 import { updateProfileMock } from "@/services/profileService"
 
 const STORAGE_KEY = "resolvebr-auth"
@@ -14,7 +14,7 @@ type AuthContextValue = {
   login: (credentials: LoginCredentials) => Promise<void>
   register: (data: RegisterData) => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
-  logout: () => void
+  logout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -28,16 +28,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    let active = true
     const storedSession = localStorage.getItem(STORAGE_KEY)
     if (storedSession) {
-      try {
+      void (async () => {
+        try {
         const session = JSON.parse(storedSession) as AuthResponse
-        setUser(session.user)
-      } catch {
-        localStorage.removeItem(STORAGE_KEY)
-      }
+          if (!useMocks && session.refreshToken) {
+            const refreshedSession = await refreshApi(session.refreshToken)
+            if (active) { saveSession(refreshedSession); setUser(refreshedSession.user) }
+          } else if (active) setUser(session.user)
+        } catch {
+          localStorage.removeItem(STORAGE_KEY)
+        } finally {
+          if (active) setIsLoading(false)
+        }
+      })()
+    } else {
+      setIsLoading(false)
     }
-    setIsLoading(false)
+    return () => { active = false }
   }, [])
 
   const value = useMemo<AuthContextValue>(() => ({
@@ -60,7 +70,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       saveSession({ accessToken: "mock-access-token", user: updatedUser })
       setUser(updatedUser)
     },
-    logout() {
+    async logout() {
+      const storedSession = localStorage.getItem(STORAGE_KEY)
+      if (!useMocks && storedSession) {
+        try {
+          const session = JSON.parse(storedSession) as AuthResponse
+          if (session.refreshToken) await logoutApi(session.refreshToken)
+        } catch {
+          // A sessão local deve ser limpa mesmo quando a API já não responde.
+        }
+      }
       localStorage.removeItem(STORAGE_KEY)
       setUser(null)
     },

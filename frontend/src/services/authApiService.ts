@@ -36,3 +36,12 @@ export async function registerApi(registerData: RegisterData): Promise<AuthRespo
   const { data } = await api.post<BackendAuthResponse>("/auth/register", { nome: registerData.name, email: registerData.email, cpf: registerData.cpf, telefone: registerData.phone, senha: registerData.password })
   return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
 }
+
+export async function refreshApi(refreshToken: string): Promise<AuthResponse> {
+  const { data } = await api.post<BackendAuthResponse>("/auth/refresh", { refreshToken })
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken, user: normalizeUser(data.user) }
+}
+
+export async function logoutApi(refreshToken: string): Promise<void> {
+  await api.post("/auth/logout", { refreshToken })
+}
