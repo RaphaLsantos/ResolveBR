@@ -4,8 +4,10 @@ export type OccurrenceStatus = "open" | "in_progress" | "resolved"
 
 export type Occurrence = {
   id: string
+  protocol?: string
   title: string
   category: string
+  categoryId?: string
   location: string
   coordinates?: Coordinates
   status: OccurrenceStatus

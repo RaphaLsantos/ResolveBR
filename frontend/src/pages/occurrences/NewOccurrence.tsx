@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import FormField from "@/components/occurrences/FormField"
 import PhotoUploader from "@/components/occurrences/PhotoUploader"
 import LocationPicker from "@/components/occurrences/LocationPicker"
-import { createOccurrenceMock } from "@/services/occurrenceService"
+import { useCreateOccurrence } from "@/hooks/useOccurrences"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { useCategories } from "@/hooks/useCategories"
 
@@ -25,13 +25,14 @@ export default function NewOccurrence() {
   const [serverError, setServerError] = useState<string | null>(null)
   const [photos, setPhotos] = useState<File[]>([])
   const { coordinates, state: locationState, error: locationError, requestLocation } = useGeolocation()
+  const createOccurrence = useCreateOccurrence()
   const { data: categories = [], isLoading: isCategoriesLoading, isError: isCategoriesError } = useCategories()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<OccurrenceForm>({ resolver: zodResolver(occurrenceSchema) })
 
   const onSubmit = async (data: OccurrenceForm) => {
     setServerError(null)
     try {
-      const occurrence = await createOccurrenceMock({ ...data, photos, coordinates })
+      const occurrence = await createOccurrence.mutateAsync({ ...data, photos, coordinates })
       navigate(`/occurrences/${occurrence.id}`, { state: { created: true } })
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "Não foi possível registrar a ocorrência.")
