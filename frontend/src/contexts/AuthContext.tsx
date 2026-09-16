@@ -37,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const session = JSON.parse(storedSession) as AuthResponse
           if (!useMocks && session.refreshToken) {
             const refreshedSession = await refreshApi(session.refreshToken)
+            saveSession(refreshedSession)
             const profile = await getProfileApi()
             if (active) { saveSession({ ...refreshedSession, user: profile }); setUser(profile) }
           } else if (active) setUser(session.user)
