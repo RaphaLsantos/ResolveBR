@@ -1,0 +1,17 @@
+import { useState } from "react"
+import { Link } from "react-router"
+import { RefreshCw, ShieldCheck } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import OccurrenceStatusBadge from "@/components/dashboard/OccurrenceStatusBadge"
+import { useOccurrences, useUpdateOccurrenceStatus } from "@/hooks/useOccurrences"
+
+const statusOptions = [{ value: "ASSIGNED", label: "Atribuída" }, { value: "IN_ANALYSIS", label: "Em análise" }, { value: "IN_PROGRESS", label: "Em andamento" }, { value: "RESOLVED", label: "Resolvida" }]
+
+export default function AdminDashboard() {
+  const { data, isLoading, isError, refetch } = useOccurrences()
+  const updateStatus = useUpdateOccurrenceStatus()
+  const [message, setMessage] = useState<string | null>(null)
+  const occurrences = data?.data ?? []
+  const changeStatus = async (id: string, status: string) => { setMessage(null); try { await updateStatus.mutateAsync({ id, status }); setMessage("Status atualizado com sucesso.") } catch (error) { setMessage(error instanceof Error ? error.message : "Não foi possível atualizar o status.") } }
+  return <section className="mx-auto max-w-7xl space-y-6"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="flex items-center gap-2 text-sm font-medium text-blue-600"><ShieldCheck className="size-4" aria-hidden="true" />Administração</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Painel administrativo</h1><p className="mt-2 text-slate-600">Acompanhe e atualize o fluxo operacional das ocorrências.</p></div><Button variant="outline" onClick={() => void refetch()}><RefreshCw className="size-4" aria-hidden="true" />Atualizar</Button></div>{message && <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{message}</p>}{isError ? <div role="alert" className="rounded-xl bg-red-50 p-8 text-center text-red-700">Não foi possível carregar as ocorrências.</div> : <div className="overflow-hidden rounded-xl border bg-white shadow-sm"><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="border-b bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Ocorrência</th><th className="px-5 py-3">Categoria</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Ação</th></tr></thead><tbody className="divide-y">{isLoading ? <tr><td colSpan={4} className="px-5 py-12 text-center text-slate-500">Carregando...</td></tr> : occurrences.map((occurrence) => <tr key={occurrence.id}><td className="px-5 py-4"><Link to={`/occurrences/${occurrence.id}`} className="font-semibold text-slate-900 hover:text-blue-700">{occurrence.title}</Link><p className="mt-1 text-xs text-slate-500">{occurrence.protocol ?? occurrence.id}</p></td><td className="px-5 py-4 text-slate-600">{occurrence.category}</td><td className="px-5 py-4"><OccurrenceStatusBadge status={occurrence.status} /></td><td className="px-5 py-4"><select aria-label={`Atualizar status de ${occurrence.title}`} defaultValue="" disabled={updateStatus.isPending} onChange={(event) => { if (event.target.value) void changeStatus(occurrence.id, event.target.value) }} className="rounded-md border px-2 py-2 text-sm"><option value="">Alterar status</option>{statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></td></tr>)}</tbody></table></div></div>}</section>
+}
