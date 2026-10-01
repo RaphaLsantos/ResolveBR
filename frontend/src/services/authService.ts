@@ -14,7 +14,7 @@ const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resol
 export async function loginMock(credentials: LoginCredentials): Promise<AuthResponse> {
   await wait(400)
 
-  if (credentials.email !== demoUser.email || credentials.password !== "123456") {
+  if (credentials.email !== demoUser.email || credentials.password !== "12345678") {
     throw new Error("E-mail ou senha inválidos. Use demo@resolvebr.local e 123456.")
   }
 
