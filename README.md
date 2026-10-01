@@ -123,15 +123,33 @@ sequenceDiagram
 
 ### Backend
 
-```bash
+Requisitos: Node.js 20+, npm e Docker Desktop em execução. No PowerShell, a partir da raiz do repositório:
+
+```powershell
 cd backend
-cp .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm install
+docker compose up -d postgres
 npx prisma generate
-npx prisma migrate dev
-npx prisma db seed
+npx prisma db push
 npm run start:dev
 ```
+
+O `db push` sincroniza o schema para desenvolvimento local. A migration atual (`20260810000000_sprint2`) não cria as tabelas iniciais e falha em uma base vazia; por isso, `npx prisma migrate dev` ainda não funciona nesse cenário. Não use `db push` como substituto do processo de migrations em produção.
+
+Com o backend preparado, a documentação da API fica disponível em http://localhost:3000/api/docs.
+
+### Testes do backend
+
+Execute na pasta `backend`:
+
+```bash
+npm test
+npm run test:e2e
+npm run build
+```
+
+`npm test` executa os testes unitários e não precisa do PostgreSQL. `npm run test:e2e` precisa do PostgreSQL ativo e do schema criado com `npx prisma db push`.
 
 ### Frontend
 
@@ -141,10 +159,14 @@ npm install
 npm run dev
 ```
 
-### Endpoints locais
+Para verificar o frontend, execute na pasta `frontend`:
 
-- API: http://localhost:3000/api
-- Swagger: http://localhost:3000/api/docs
+```bash
+npm run build
+npm run lint
+```
+
+O frontend não possui um script `npm test` configurado no momento.
 
 ---
 
